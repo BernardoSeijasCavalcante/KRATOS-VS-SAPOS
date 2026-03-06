@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>God of War - Frog Edition</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <div id="game-container"></div>
+    <div id="ui">
+        <h1>KRATOS VS SAPOS</h1>
+        <div id="hp-bar-container">
+            <div id="hp-bar"></div>
+        </div>
+        <p>Use <strong>Botão Direito</strong>: Andar | <strong>Botão Esq</strong>: Cortar | <strong>Espaço</strong>:
+            Lançar Faca</p>
+        <div id="score-container">Sapos Derrotados: <span id="score">0</span></div>
+    </div>
+
+    <div id="game-timer">00:00</div>
+    <div id="cycle-timer">
+        <span id="cycle-state">DIA</span> - <span id="cycle-time-left">05:00</span>
+    </div>
+
+    <div id="skills-bar">
+        <div class="skill" id="skill-q"><span class="key">Q</span>
+            <div class="cd-overlay"></div>
+        </div>
+        <div class="skill" id="skill-w"><span class="key">W</span>
+            <div class="cd-overlay"></div>
+        </div>
+        <div class="skill" id="skill-e"><span class="key">E</span>
+            <div class="cd-overlay"></div>
+        </div>
+        <div class="skill" id="skill-r"><span class="key">R</span>
+            <div class="cd-overlay"></div>
+        </div>
+    </div>
+
+    <div id="game-over-screen" style="display: none;">
+        <button id="restart-btn">Tentar Novamente</button>
+    </div>
+
+    <script type="module" src="main.js"></script>
+</body>
+
+</html>
