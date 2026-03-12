@@ -19,11 +19,6 @@ let gameTime = 0;
 let enemySpawnTimer = 0;
 const timerElement = document.getElementById('game-timer');
 
-// Ciclo de Dia e Noite (5 minutos = 300 segundos, 150s Dia / 150s Noite)
-const CYCLE_DURATION = 300;
-let isDayTime = true;
-const cycleStateElement = document.getElementById('cycle-state');
-const cycleTimeLeftElement = document.getElementById('cycle-time-left');
 
 const skills = {
     q: { cd: 8, timer: 0, active: false, progress: 0 },
@@ -973,69 +968,13 @@ function animate() {
         const secs = Math.floor(gameTime % 60).toString().padStart(2, '0');
         timerElement.innerText = `${mins}:${secs}`;
 
-        // --- CICLO DE DIA E NOITE (5 Minutos) ---
-        const cycleProgress = gameTime % CYCLE_DURATION; // 0 a 300
-        const isCurrentlyDay = cycleProgress < (CYCLE_DURATION / 2); // 0 a 150 = Dia
-        const timeInCurrentState = isCurrentlyDay ? cycleProgress : cycleProgress - (CYCLE_DURATION / 2);
-        const timeLeftInState = (CYCLE_DURATION / 2) - timeInCurrentState;
-
-        // Atualiza UI
-        cycleStateElement.innerText = isCurrentlyDay ? 'DIA' : 'NOITE';
-        cycleStateElement.style.color = isCurrentlyDay ? '#ffd700' : '#4444ff';
-        const cMins = Math.floor(timeLeftInState / 60).toString().padStart(2, '0');
-        const cSecs = Math.floor(timeLeftInState % 60).toString().padStart(2, '0');
-        cycleTimeLeftElement.innerText = `${cMins}:${cSecs}`;
-
-        // Transição de Cores e Luz
-        // Dia: Fundo Azul Claro 0x87CEEB, Luz Forte
-        // Noite: Fundo Escuro 0x111111, Luz Fraca
-        const dayColor = new THREE.Color(0x87CEEB);
-        const nightColor = new THREE.Color(0x111111);
-
-        let blendFactor = 0;
-        const transitionDuration = 10; // 10 segundos de transição suave
-
-        if (isCurrentlyDay) {
-            if (timeInCurrentState < transitionDuration) {
-                // Amanhecendo (Noite -> Dia)
-                blendFactor = timeInCurrentState / transitionDuration;
-                scene.background.copy(nightColor).lerp(dayColor, blendFactor);
-                scene.fog.color.copy(nightColor).lerp(dayColor, blendFactor);
-                dirLight.intensity = 0.2 + (1.0 * blendFactor);
-                ambientLight.intensity = 0.1 + (0.3 * blendFactor);
-            } else {
-                // Dia Pleno
-                scene.background.copy(dayColor);
-                scene.fog.color.copy(dayColor);
-                dirLight.intensity = 1.2;
-                ambientLight.intensity = 0.4;
-            }
-        } else {
-            if (timeInCurrentState < transitionDuration) {
-                // Anoitecendo (Dia -> Noite)
-                blendFactor = timeInCurrentState / transitionDuration;
-                scene.background.copy(dayColor).lerp(nightColor, blendFactor);
-                scene.fog.color.copy(dayColor).lerp(nightColor, blendFactor);
-                dirLight.intensity = 1.2 - (1.0 * blendFactor);
-                ambientLight.intensity = 0.4 - (0.3 * blendFactor);
-            } else {
-                // Noite Plena
-                scene.background.copy(nightColor);
-                scene.fog.color.copy(nightColor);
-                dirLight.intensity = 0.2;
-                ambientLight.intensity = 0.1;
-            }
-        }
-
-        // --- SPAWN DINÂMICO ESCALÁVEL (SÓ DE NOITE) ---
-        if (!isCurrentlyDay) {
-            // A taxa de spawn base é 2 segundos. Ela diminui com o tempo até um cap de 0.5s.
-            const adjustedSpawnRate = Math.max(0.4, 2.0 - (gameTime / 90)); // Em 1:30 min de jogo chega a ~1.0s
-            enemySpawnTimer += delta;
-            if (enemySpawnTimer > adjustedSpawnRate) {
-                spawnEnemy();
-                enemySpawnTimer = 0;
-            }
+        // --- SPAWN DINÂMICO ESCALÁVEL ---
+        // A taxa de spawn base é 2 segundos. Ela diminui com o tempo até um cap de 0.5s.
+        const adjustedSpawnRate = Math.max(0.4, 2.0 - (gameTime / 90)); // Em 1:30 min de jogo chega a ~1.0s
+        enemySpawnTimer += delta;
+        if (enemySpawnTimer > adjustedSpawnRate) {
+            spawnEnemy();
+            enemySpawnTimer = 0;
         }
 
         // --- COOLDOWNS DE SKILLS ---
